@@ -40,7 +40,7 @@ services:
   fraud_consumer:
     # ... (unchanged)
     build:
-      context: ./spark-consumer
+      context: ./consumer
       dockerfile: Dockerfile
     image: fraud_consumer:latest
     container_name: fraud_consumer
@@ -49,8 +49,8 @@ services:
     volumes:
       - ./model:/app/model:ro
       - ./data:/app/data
-      - ./spark-consumer/consumer.py:/app/consumer.py:ro
-      - ./spark-consumer/alert_email.py:/app/alert_email.py:ro
+      - ./consumer/consumer.py:/app/consumer.py:ro
+      - ./consumer/alert_email.py:/app/alert_email.py:ro
       - ./checkpoints:/app/checkpoints
     environment:
       - MODEL_PATH=/app/model/xgboost_caliberated.joblib
