@@ -7,14 +7,14 @@
 
 ## 📌 Overview
 
-This project provides a **real-time credit card fraud detection pipeline** using Kafka for ingestion, FastAPI for inference, Streamlit for visualization, and SQLite for persistence—all fully containerized via Docker.
+This project provides a **real-time credit card fraud detection pipeline** using Kafka for ingestion, a Python consumer that scores transactions with XGBoost, FastAPI for on-demand predictions, Streamlit for visualization, and SQLite for persistence, all fully containerized via Docker.
 
 ---
 
 ## ✅ Quick highlights
 
 - Docker-first: the full stack runs only inside containers.  
-- Reproducible: clone → `docker-compose up --build -d` → open dashboard.  
+- Reproducible: clone → build the base image → `docker-compose up --build -d` → open dashboard.  
 - Model files included: `model/xgboost_caliberated.joblib`, `model/standard_scaler.joblib`.
 
 ---
@@ -47,7 +47,7 @@ credit-card-fraud-detection/
 │   ├── Dockerfile
 │   └── requirements-producer.txt
 │
-├── consumer/                      # Streaming consumer
+├── consumer/                            # Kafka consumer (scores transactions)
 │   ├── consumer.py
 │   ├── alert_email.py
 │   ├── Dockerfile
@@ -69,19 +69,19 @@ credit-card-fraud-detection/
 
 ---
 
-
-## 🔒 `.env` Template (Use `.env.example` in repo)
+## 🔒 `.env` Template (Use `Sample env.txt` in repo)
 Add `.env` to `.gitignore`
 
 ---
 
 ## 🚀 Step-by-step Docker execution (recommended)
 
-### A — Full stack with docker-compose (one command)
+### A — Full stack with docker-compose
 
-1. Build and start everything:
+1. Build the base image, then build and start everything:
 
 ```bash
+docker build -f Dockerfile.base -t fraud-base:py311-xgb .
 docker-compose up --build -d
 ```
 
@@ -130,10 +130,10 @@ If your `docker-compose.yml` already defines `zookeeper` and `kafka` services, y
 docker-compose up -d zookeeper
 
 # start only kafka (after 30 seconds of starting zookeeper)
-docker compose up -d kafka
+docker-compose up -d kafka
 
 # then start the rest (after starting kafka)
-docker-compose up -d producer consumer fastapi fraud-dashboard
+docker-compose up -d producer fraud_consumer fastapi fraud_dashboard
 ```
 
 This is advisable just to ensure Kafka is ready before consumers connect.
@@ -145,11 +145,11 @@ This is advisable just to ensure Kafka is ready before consumers connect.
 Rebuild specific services after code changes:
 
 ```bash
-# for example rebuild only fastapi and consumer
-docker-compose build fastapi consumer
+# for example rebuild only fastapi and fraud_consumer
+docker-compose build fastapi fraud_consumer
 
 # bring them up
-docker-compose up -d fastapi consumer
+docker-compose up -d fastapi fraud_consumer
 ```
 
 ---
@@ -177,7 +177,7 @@ docker rm -f container_name
 ## ✅ Health checks & quick verification
 
 1. `docker-compose ps` → ensure services show `Up`.  
-2. `docker-compose logs -f consumer` → watch streaming predictions.  
+2. `docker-compose logs -f fraud_consumer` → watch streaming predictions.  
 3. Open dashboard: `http://localhost:8501` (or `FASTAPI_PORT` / `DASHBOARD_PORT` in `.env`).  
 4. Test FastAPI health endpoint:
 
@@ -192,10 +192,11 @@ curl http://localhost:8000/health
 ## 🖼 Screenshots
 
 ### Dashboard Images
-![Dashboard - 1](https://raw.githubusercontent.com/helihathi/Credit-Card-Fraud-Detection/master/docs/dash1.jpg)
-![Dashboard - 2](https://raw.githubusercontent.com/helihathi/Credit-Card-Fraud-Detection/master/docs/dash2.jpg)
-![Dashboard - 3](https://raw.githubusercontent.com/helihathi/Credit-Card-Fraud-Detection/master/docs/dash3.jpg)
-![Dashboard - 4](https://raw.githubusercontent.com/helihathi/Credit-Card-Fraud-Detection/master/docs/dash4.jpg)
+![Dashboard - 1](https://raw.githubusercontent.com/helihathi/Credit-Card-Fraud-Detection/main/docs/dash1.jpg)
+![Dashboard - 2](https://raw.githubusercontent.com/helihathi/Credit-Card-Fraud-Detection/main/docs/dash2.jpg)
+![Dashboard - 3](https://raw.githubusercontent.com/helihathi/Credit-Card-Fraud-Detection/main/docs/dash3.jpg)
+![Dashboard - 4](https://raw.githubusercontent.com/helihathi/Credit-Card-Fraud-Detection/main/docs/dash4.jpg)
+
 ---
 
 ## 🔗 Dataset (source & download)
@@ -203,9 +204,9 @@ curl http://localhost:8000/health
 This project uses the popular **Kaggle Credit Card Fraud Detection** dataset:
 
 - **Kaggle dataset page:** https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
+
 ---
+
 ## 📜 License
 
 This repository uses the **MIT License** (see `LICENSE`).
-
----
