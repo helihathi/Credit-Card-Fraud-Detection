@@ -1,5 +1,5 @@
 # 🌐🔍 Credit Card Fraud Detection — Real-Time ML Pipeline
-### 🚀 End-to-End Streaming System using Kafka, Spark, FastAPI, XGBoost, Streamlit & Docker
+### 🚀 End-to-End Streaming System using Kafka, FastAPI, XGBoost, Streamlit & Docker
 
 > ⚠️ **Important:** This repository runs *only via Docker / Docker Compose*. Manual execution (`python app.py`, `streamlit run`, etc.) is **not supported** for reproducing the end-to-end pipeline. Everything below assumes Docker is available on your machine.
 
@@ -7,7 +7,7 @@
 
 ## 📌 Overview
 
-This project provides a **real-time credit card fraud detection pipeline** using Kafka for ingestion, Spark Structured Streaming for processing, FastAPI for inference, Streamlit for visualization, and SQLite for persistence—all fully containerized via Docker.
+This project provides a **real-time credit card fraud detection pipeline** using Kafka for ingestion, FastAPI for inference, Streamlit for visualization, and SQLite for persistence—all fully containerized via Docker.
 
 ---
 
@@ -47,7 +47,7 @@ credit-card-fraud-detection/
 │   ├── Dockerfile
 │   └── requirements-producer.txt
 │
-├── spark-consumer/                      # Spark streaming consumer
+├── consumer/                      # Streaming consumer
 │   ├── consumer.py
 │   ├── alert_email.py
 │   ├── Dockerfile
@@ -133,7 +133,7 @@ docker-compose up -d zookeeper
 docker compose up -d kafka
 
 # then start the rest (after starting kafka)
-docker-compose up -d producer spark-consumer fastapi fraud-dashboard
+docker-compose up -d producer consumer fastapi fraud-dashboard
 ```
 
 This is advisable just to ensure Kafka is ready before consumers connect.
@@ -145,11 +145,11 @@ This is advisable just to ensure Kafka is ready before consumers connect.
 Rebuild specific services after code changes:
 
 ```bash
-# for example rebuild only fastapi and spark-consumer
-docker-compose build fastapi spark-consumer
+# for example rebuild only fastapi and consumer
+docker-compose build fastapi consumer
 
 # bring them up
-docker-compose up -d fastapi spark-consumer
+docker-compose up -d fastapi consumer
 ```
 
 ---
@@ -177,7 +177,7 @@ docker rm -f container_name
 ## ✅ Health checks & quick verification
 
 1. `docker-compose ps` → ensure services show `Up`.  
-2. `docker-compose logs -f spark-consumer` → watch streaming predictions.  
+2. `docker-compose logs -f consumer` → watch streaming predictions.  
 3. Open dashboard: `http://localhost:8501` (or `FASTAPI_PORT` / `DASHBOARD_PORT` in `.env`).  
 4. Test FastAPI health endpoint:
 
